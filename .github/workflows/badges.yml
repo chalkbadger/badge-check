@@ -1,0 +1,27 @@
+name: badges
+on:
+  schedule:
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the README from Assay's badge files
+        run: python3 scripts/build.py
+      - name: Commit when a badge changed
+        run: |
+          if ! git diff --quiet README.md; then
+            git config user.name "badge-check"
+            git config user.email "badge-check@users.noreply.github.com"
+            git commit -am "Update badges from chalkbadger/assay"
+            git push
+            sleep 20
+          fi
+      - name: Every badge loads and matches its file
+        run: python3 scripts/build.py --check
